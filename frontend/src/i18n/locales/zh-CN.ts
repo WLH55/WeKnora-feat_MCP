@@ -2127,6 +2127,8 @@ export default {
       listDocuments: '浏览文档列表',
       todoWrite: '计划管理',
       askUser: '向用户提问',
+      requestSecureForm: '请求登录凭据',
+      browserFillSecret: '填写登录凭据',
       knowledgeGraphExtract: '知识图谱抽取',
       thinking: '思考',
       attachmentParsing: '解析附件',
@@ -2478,9 +2480,31 @@ export default {
       unansweredTag: '未回答',
       submitFailed: '提交失败',
     },
+    secureForm: {
+      onlyFillInto: '只会填入：{domains}',
+      observedAt: '浏览器当前页面：{origin}',
+      originUnknown: '无法确认浏览器当前页面，请确认浏览器停在要登录的网站上再填写',
+      originMismatch: '浏览器当前页面（{origin}）与要登录的网站不一致，请确认后再填写',
+      originInsecure: '浏览器当前页面不是 HTTPS，凭据不会填入',
+      savedAccount: '已保存的账号',
+      useNew: '使用新的账号密码',
+      username: '账号',
+      password: '密码',
+      saveToVault: '保存到保险库',
+      useOnce: '仅用一次',
+      fill: '填写',
+      decline: '拒绝',
+      submittedHidden: '已提交（内容不显示）',
+      declined: '已拒绝',
+      timedOut: '超时未填写',
+      canceled: '已取消',
+      submitFailed: '提交失败',
+      savedButClosed: '凭据已保存到保险库，但这次请求已结束',
+    },
     promptDock: {
       approvalTitle: '需要你审核',
       oauthTitle: '需要你授权',
+      secureFormTitle: '需要你填写凭据',
       waiting: '等待你处理',
       handle: '去处理',
       pager: '{current} / {total}',
@@ -2579,8 +2603,7 @@ export default {
     },
     hostApproval: {
       titleDelete: '删除文件前需要你确认',
-      titleDangerous: '危险操作确认',
-      titleDenied: '命令被沙盒拦截，需要访问以下目录',
+      titleDenied: 'WeKnora 想要访问以下目录',
       titleGeneric: '需要你确认',
       command: '命令',
       cwd: '目录',
@@ -2598,7 +2621,25 @@ export default {
       rejectedTag: '已拒绝',
       submitted: '已提交',
       submitFailed: '提交失败',
-      userRejected: '用户拒绝'
+      userRejected: '用户拒绝',
+      titleFileWrite: '写入工作区外的文件',
+      fileOnly: '只授权这一个文件',
+      writeMode: '方式',
+      writeModeOverwrite: '覆盖',
+      writeModeAppend: '追加',
+      writeModeEdit: '编辑',
+      writeBytes: '{bytes} 字节',
+      preview: '内容',
+      previewTruncated: '只显示前 64 KB',
+      env: '环境变量',
+      skillName: '技能',
+      stdin: '标准输入',
+      script: '命令运行的脚本'
+    },
+    hostReview: {
+      reviewing: '自动审批中…',
+      approved: '已自动批准：{reason}',
+      denied: '自动审批已拒绝：{reason}'
     }
   },
   kbSettings: {
@@ -5825,11 +5866,14 @@ export default {
         // Display names for the builtin attributes the gallery itself
         // declares. Attributes contributed by other sources fall back to the
         // pipeline's own wording (see the imageAttr namespace).
+        sourcePage: '第 {page} 页',
         attr: {
           builtin_caption: '描述',
           builtin_caption_description: '模型生成的图片描述',
           builtin_ocr_text: 'OCR 文本',
           builtin_ocr_text_description: 'OCR 从图片中提取的文字',
+          builtin_page: '文档页码',
+          builtin_page_description: '按来源文档分组，再按 PDF 页码排序；未知页码放在文档末尾。',
           builtin_created_at: '创建时间',
           builtin_created_at_description: '所属文档片段的创建时间',
           builtin_updated_at: '更新时间',
@@ -5902,9 +5946,13 @@ export default {
       cardOverviewPrimary: '{returned} / {total} 个节点',
       cardOverviewHintTruncated: '双击任意节点聚焦到该节点的子图',
       cardOverviewHintFull: '已展示知识库全部节点',
-      cardOverviewDetailHint: '当前只展示较高层级，调高滑块可查看更多页面',
-      graphDetailLevel: '层级',
-      graphDetailHint: '调高可显示更多相连页面',
+      cardOverviewDetailHint: '当前为精简视图，向右拖动滑块可查看更多页面',
+      graphDetailLevel: '展开范围',
+      graphDetailHint: '向右展开更多关联页面，最右侧显示全部',
+      graphDetailOverview: '概览',
+      graphDetailOneHop: '1 层',
+      graphDetailTwoHops: '2 层',
+      graphDetailAll: '全部',
       cardRelatedNodes: '{count} 个相关节点',
       helpButtonTitle: '操作帮助',
       helpTitle: '画布操作',
@@ -6479,6 +6527,13 @@ export default {
       toggleOn: '开启网络搜索',
       toggleOff: '关闭网络搜索',
       notConfigured: '未配置网络搜索引擎'
+    },
+    hostApprovalMode: {
+      ask: '请求批准',
+      askHint: '删除和工作区外的写入都要你确认',
+      auto: '替我审批',
+      autoHint: '由模型代你判断，不打扰你',
+      switchFailed: '切换审批模式失败'
     }
   },
   manualEditor: {
@@ -7027,6 +7082,32 @@ export default {
       saveFailed: '操作失败：{message}'
     }
   },
+  credentialVault: {
+    title: '凭据保险库',
+    description: 'agent 在沙盒浏览器里登录网站时，可以直接使用这里保存的账号。密码加密保存，页面上不会再显示，只能重新设置。填写时密码会进入沙盒浏览器，agent 在同一沙盒中运行，请只对信任的 agent 和网站使用。',
+    unavailable: '服务端没有配置有效的 SYSTEM_AES_KEY，暂时无法保存凭据。',
+    loading: '加载中…',
+    loadFailed: '加载失败',
+    empty: '还没有保存的凭据。agent 请求登录时，你可以在卡片上选择"保存到保险库"。',
+    add: '添加凭据',
+    edit: '编辑',
+    delete: '删除',
+    deleteConfirm: '确定删除这条凭据吗？',
+    save: '保存',
+    saved: '已保存',
+    deleted: '已删除',
+    saveFailed: '保存失败',
+    titleLabel: '名称',
+    site: '站点',
+    domains: '允许填入的域名',
+    domainsHint: '用逗号分隔，最多 5 个，站点本身总是包含在内',
+    username: '账号',
+    password: '密码',
+    newPassword: '新密码',
+    passwordHint: '留空表示不修改',
+    lastUsed: '最近使用：{time}',
+    never: '从未使用',
+  },
   envVarSettings: {
     title: '沙箱密钥',
     host: {
@@ -7200,9 +7281,16 @@ export default {
     statsIndexedMessages: '已索引消息',
     statsNotConfigured: '消息索引未配置',
     statsNotConfiguredDesc: '启用并选择 Embedding 模型后，对话消息将自动向量化索引',
+    clearIndexLabel: '清空消息索引',
+    clearIndexDescription: '暂停消息索引，并清空当前空间的消息检索索引。原始会话和消息会保留。',
+    clearIndexButton: '清空索引',
+    clearIndexConfirm: '确定清空当前空间所有成员的消息索引吗？消息索引将暂停，原始会话和消息不会删除，历史消息也不会自动重新索引。此操作不可撤销。',
     toasts: {
       saveSuccess: '消息管理配置已保存',
-      saveFailed: '保存配置失败: {message}'
+      saveFailed: '保存配置失败: {message}',
+      loadFailed: '无法加载消息索引配置或统计信息',
+      clearSuccess: '消息索引已清空，索引已暂停，可在准备好后重新启用。',
+      clearFailed: '索引清理未完成，请检查当前状态后重试：{message}'
     }
   },
   vectorStoreSettings: {
@@ -8066,6 +8154,10 @@ export default {
       dataExtensions: '数据与扩展',
       systemAdministration: '系统管理',
       platform: '平台'
+    },
+    hostApprovalDefault: {
+      title: '默认执行权限审批',
+      description: '智能体要删除文件，或写入工作区以外时，用这里决定是每次问你，还是由模型替你审批。新会话按这个开始；当前会话可在输入框左侧切换。'
     }
   },
   agent: {
