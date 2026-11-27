@@ -166,7 +166,6 @@ func newAzureOpenaiProvider() *Definition {
 				SupportsStore:           api.Ptr(true),
 				PromptCacheKey:          api.Ptr(true),
 				PromptCacheAccounting:   api.Ptr(true),
-				SupportsImageDetail:     api.Ptr(true),
 			},
 		},
 		Endpoint: func(r EndpointRequest) (string, map[string]string) {

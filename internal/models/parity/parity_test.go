@@ -39,9 +39,12 @@ import (
 // TestMain whitelists the loopback host: several vendors ship a placeholder
 // default URL (self-hosted runtimes) or a templated one (Azure), which the
 // SSRF guard rejects before any request is built. Those cases are re-pointed
-// at 127.0.0.1 by reachableBaseURL.
+// at 127.0.0.1 by reachableBaseURL. The 198.18.0.0/15 benchmark range is
+// whitelisted because proxy DNS in fake-ip mode answers every public
+// hostname from it, which would otherwise fail resolution-based validation
+// on those networks while the vendor URLs stay untouched public addresses.
 func TestMain(m *testing.M) {
-	secutils.SetSSRFWhitelistFromRaw("127.0.0.1")
+	secutils.SetSSRFWhitelistFromRaw("127.0.0.1,198.18.0.0/15")
 	defer secutils.ResetSSRFWhitelistForTest()
 	os.Exit(m.Run())
 }

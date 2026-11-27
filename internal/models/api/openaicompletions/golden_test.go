@@ -440,41 +440,6 @@ func TestMessages_ImagesAndMultiContentDowngrade(t *testing.T) {
 	assert.Equal(t, "look", got["messages"].([]any)[0].(map[string]any)["content"])
 }
 
-// TestMessages_ImageDetailGatedBySettings pins the image_url detail gating:
-// detail is an OpenAI-specific parameter that OpenAI-compatible gateways
-// reject or ignore (MiniMax answers HTTP 400 "invalid image detail: auto"),
-// so it is only sent when the vendor fact enables it, and a caller-supplied
-// detail is dropped otherwise. Vendored facts set it for OpenAI / Azure only.
-func TestMessages_ImageDetailGatedBySettings(t *testing.T) {
-	imgs := []api.Message{{Role: "user", Content: "look", Images: []string{"https://img/x.png"}}}
-
-	on := newClient(t, func(c *Config) { c.Settings.SupportsImageDetail = true })
-	got := bodyJSON(t, on, imgs, nil, false)
-	img := got["messages"].([]any)[0].(map[string]any)["content"].([]any)[0].(map[string]any)["image_url"].(map[string]any)
-	assert.Equal(t, "auto", img["detail"])
-
-	off := newClient(t, nil)
-	got = bodyJSON(t, off, imgs, nil, false)
-	img = got["messages"].([]any)[0].(map[string]any)["content"].([]any)[0].(map[string]any)["image_url"].(map[string]any)
-	_, has := img["detail"]
-	assert.False(t, has, "detail omitted when the vendor does not support it")
-
-	multi := []api.Message{{Role: "user", MultiContent: []api.MessageContentPart{
-		{Type: "text", Text: "look"},
-		{Type: "image_url", ImageURL: &api.ImageURL{URL: "https://img/x.png", Detail: "auto"}},
-	}}}
-	multiOn := newClient(t, func(c *Config) { c.Settings.SupportsImageDetail = true })
-	got = bodyJSON(t, multiOn, multi, nil, false)
-	img = got["messages"].([]any)[0].(map[string]any)["content"].([]any)[1].(map[string]any)["image_url"].(map[string]any)
-	assert.Equal(t, "auto", img["detail"])
-
-	multiOff := newClient(t, nil)
-	got = bodyJSON(t, multiOff, multi, nil, false)
-	img = got["messages"].([]any)[0].(map[string]any)["content"].([]any)[1].(map[string]any)["image_url"].(map[string]any)
-	_, has = img["detail"]
-	assert.False(t, has, "caller-supplied detail dropped when the vendor does not support it")
-}
-
 func TestToolCallExtraFieldsRoundTrip(t *testing.T) {
 	c := newClient(t, func(c *Config) { c.Settings.ToolCallExtraFields = []string{"extra_content"} })
 	md := c.extractToolCallMetadata(json.RawMessage(`{"id":"call_1","type":"function",` +

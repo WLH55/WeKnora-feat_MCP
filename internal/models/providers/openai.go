@@ -125,7 +125,6 @@ func newOpenaiProvider() *Definition {
 				SupportsStore:           api.Ptr(true),
 				PromptCacheKey:          api.Ptr(true),
 				PromptCacheAccounting:   api.Ptr(true),
-				SupportsImageDetail:     api.Ptr(true),
 			},
 		},
 
